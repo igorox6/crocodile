@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Крокодил">
+<meta name="theme-color" content="#0A1411">
+<title>Крокодил</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="icon" type="image/png" href="assets/icon.png">
+
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ SETUP ============ -->
+  <section class="screen active" id="setup">
+    <header style="text-align:center;margin:6px 0 22px">
+      <div class="brandmark" style="font-size:clamp(40px,12vw,60px);background:linear-gradient(180deg,#5cf09a,#28b86c);-webkit-background-clip:text;background-clip:text;color:transparent">КРОКОДИЛ</div>
+      <div class="eyebrow" style="margin-top:8px">Показывай · угадывай · набирай очки</div>
+    </header>
+
+    <div class="stack">
+      <div>
+        <h2 class="sec">Команды</h2>
+        <div id="teamsList"></div>
+        <button class="btn ghost sm add-team" id="addTeam">＋ Добавить команду</button>
+      </div>
+
+      <div>
+        <h2 class="sec">Категории слов</h2>
+        <div class="chips" id="catChips"></div>
+      </div>
+
+      <div>
+        <h2 class="sec">Сложность · сколько слов в списке</h2>
+        <div class="heat" id="lvlChips"></div>
+        <div class="field-note" style="text-align:left;margin-left:2px">Каждый включённый уровень = одно слово в списке на ходу. Очки = номер уровня.</div>
+      </div>
+
+      <div>
+        <h2 class="sec">Время раунда</h2>
+        <div class="chips" id="timerChips"></div>
+        <input class="custom-inp" id="timerInput" type="number" inputmode="numeric" min="5" max="900" placeholder="свои секунды (5–900)" style="display:none">
+      </div>
+
+      <div>
+        <h2 class="sec">Игра до</h2>
+        <div class="chips" id="targetChips"></div>
+        <input class="custom-inp" id="targetInput" type="number" inputmode="numeric" min="5" max="999" placeholder="свои очки (5–999)" style="display:none">
+      </div>
+    </div>
+
+    <div style="margin-top:22px">
+      <button class="btn big" id="startBtn">Начать игру</button>
+      <div class="field-note" id="setupNote"></div>
+    </div>
+    <div class="footer-credit">Передавайте телефон тому, кто показывает 🐊</div>
+    <button id="soundGear" class="btn ghost" style="margin-top:14px">⚙️ Настройки звука</button>
+  </section>
+
+  <!-- ============ READY ============ -->
+  <section class="screen" id="ready">
+    <div class="pass">Ход команды</div>
+    <div class="ready-team" id="readyTeam">Команда 1</div>
+    <div class="ready-sub">Отдай телефон тому, кто показывает. Он выберет слово из списка — и только тогда пойдёт таймер. Остальные угадывают и не подглядывают!</div>
+    <button class="btn big ready-go" id="goBtn">Поехали!</button>
+    <button class="txtbtn" id="backSetup" style="margin-top:10px">← Изменить настройки</button>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section class="screen" id="play">
+    <div class="topbar">
+      <span class="team-tag" id="playTeam"><span class="swatch"></span><span class="nm">Команда 1</span></span>
+      <span class="score-pill" id="playScore">0</span>
+    </div>
+
+    <div class="ring-wrap" id="ringWrap">
+      <svg width="84" height="84" viewBox="0 0 84 84">
+        <circle class="ring-bg" cx="42" cy="42" r="36"></circle>
+        <circle class="ring-fg" id="ringFg" cx="42" cy="42" r="36"></circle>
+      </svg>
+      <div class="ring-num" id="ringNum">60</div>
+    </div>
+
+    <!-- SELECT -->
+    <div id="selectView" style="display:flex;flex-direction:column;flex:1">
+      <div class="play-hint" id="selHint">Выбери слово — таймер запустится</div>
+      <div class="opt-list" id="optionsList"></div>
+      <div class="play-actions"><button class="btn refresh-btn" id="refreshBtn">↻ Поменять слова <span class="cost">−1 очко</span></button></div>
+      <div class="play-foot"><button class="txtbtn" id="stopBtn">Завершить раунд</button></div>
+    </div>
+
+    <!-- SHOW -->
+    <div id="showView" style="display:none;flex-direction:column;flex:1">
+      <div class="show-stage">
+        <div class="show-card" id="showCard">
+          <div class="show-cat" id="showCat"><span class="ico">💬</span><span class="ct">Слова</span></div>
+          <div class="show-word" id="showWord">снег</div>
+          <div class="show-badge" id="showBadge">+1 очко</div>
+        </div>
+      </div>
+      <div class="show-actions">
+        <button class="btn btn-no" id="noBtn">Не угадал</button>
+        <button class="btn btn-yes" id="yesBtn">Угадал +1</button>
+      </div>
+      <div class="play-foot"><button class="txtbtn" id="stopBtn2">Завершить раунд</button></div>
+    </div>
+  </section>
+
+  <!-- ============ TURN END ============ -->
+  <section class="screen" id="turnend">
+    <div class="te-head">
+      <div class="te-kicker" id="teKicker">Время вышло</div>
+      <div class="te-team" id="teTeam">Команда 1</div>
+    </div>
+    <div class="te-stage">
+      <div class="te-word" id="teWord">снег</div>
+      <div class="te-gain" id="teGain">+0<small>очков за раунд</small></div>
+      <div class="te-time" id="teTime" style="display:none"></div>
+    </div>
+    <div class="standings big" id="standings"></div>
+    <div style="margin-top:auto;padding-top:16px;display:grid;gap:10px">
+      <button class="btn big" id="nextBtn">Передать ход →</button>
+      <button class="txtbtn" id="finishBtn">Завершить игру и показать счёт</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="screen" id="results">
+    <div class="win-kicker">Победа</div>
+    <div class="win-name" id="winName">Команда 1</div>
+    <div class="board" id="board"></div>
+    <div class="results-actions">
+      <button class="btn big" id="againBtn">Ещё раз (те же команды)</button>
+      <button class="btn ghost" id="newBtn">Новая игра</button>
+    </div>
+  </section>
+
+</div>
+<canvas id="cfx"></canvas>
+
+<div id="soundModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head"><span>🔊 Звук</span><button id="soundClose" class="modal-x" aria-label="Закрыть">×</button></div>
+    <label class="snd-master"><span>Звук включён</span><input type="checkbox" id="sndOn" checked></label>
+    <div class="snd-rows" id="sndRows"></div>
+    <div class="snd-tip">Двигай ползунок — услышишь пример. 0 = выключить этот звук.</div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/confetti.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
